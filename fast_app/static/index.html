@@ -1,15 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Basic ML</title>
-    <link rel="stylesheet" href="/static/css/styles.css" />
-  </head>
-  <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Assignment - Naïve Bayes</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
     <div class="container">
-      <h1>Basic ML</h1>
-     </div>
+        <header>
+            <h1>Naïve Bayes Classification</h1>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>Train & Evaluate</h2>
+                <div class="controls">
+                    <button id="btn-iris" onclick="trainModel('iris')">Train Iris</button>
+                    <button id="btn-banknote" onclick="trainModel('banknote')">Train Banknote</button>
+                </div>
+                <div id="results-area" class="results hidden">
+                    <h3>Results</h3>
+                    <pre id="output">Click a button to train the model...</pre>
+                </div>
+            </section>
+        </main>
+    </div>
     <script src="/static/js/app.js"></script>
-  </body>
+</body>
 </html>

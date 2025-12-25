@@ -44,17 +44,87 @@ h1 {
     margin-bottom: 8px;
 }
 
+/* Card / Panel Style */
+.card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+
+.card h2 {
+    color: var(--text);
+    font-size: 20px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 8px;
+}
+
+/* Controls Area */
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 16px;
+    flex: 1;
+}
+
+button:hover {
+    background: var(--primary-hover);
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    background: var(--muted);
+}
+
+/* Results Area */
+.results {
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.results h3 {
+    color: var(--muted);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+}
+
+.hidden {
+    display: none;
+}
+
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 .error {
     color: var(--danger);
     background: var(--danger-bg);
     padding: 12px;
     border-radius: 8px;
     text-align: center;
-}
-
-.loading {
-    color: var(--muted);
-    text-align: center;
-    padding: 20px;
-    font-style: italic;
 }

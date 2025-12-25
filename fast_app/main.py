@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
+from .api.routers import classification
 
 # Create FastAPI app
 app = FastAPI(
@@ -11,6 +12,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.include_router(classification.api_router, prefix="/api")
 
 # Root endpoint
 @app.get("/")
