@@ -5,7 +5,7 @@ async function trainModel(dataset) {
 
     // UI State: Loading
     resultsArea.classList.remove('hidden');
-    output.textContent = `Training on ${dataset} dataset...`;
+    output.innerHTML = `<div class="loading">Training on ${dataset} dataset...</div>`;
     buttons.forEach(btn => btn.disabled = true);
 
     try {
@@ -17,14 +17,91 @@ async function trainModel(dataset) {
 
         const data = await response.json();
         
-        // Format the output
-        const formattedOutput = JSON.stringify(data, null, 2);
-        output.textContent = formattedOutput;
+        // Build HTML output
+        let html = '<div class="results-container">';
+        
+        // Left column: Stats
+        html += `
+            <div class="stats-column">
+                <h3 class="panel-heading">Results</h3>
+                <div class="stats-panel">
+                    <div class="stats-grid">
+                        <strong class="text-muted">Dataset:</strong> 
+                        <span>${data.dataset}</span>
+                        
+                        <strong class="text-muted">Accuracy:</strong> 
+                        <span class="text-success">${(data.accuracy * 100).toFixed(2)}%</span>
+                        
+                        <strong class="text-muted">Samples:</strong> 
+                        <span>${data.num_samples}</span>
+                        
+                        <strong class="text-muted">Features:</strong> 
+                        <span>${data.num_features}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Right column: Confusion Matrix
+        if (data.confusion_matrix) {
+            html += '<div class="matrix-column">';
+            html += renderConfusionMatrix(data.confusion_matrix, data.mapping);
+            html += '</div>';
+        }
+        
+        html += '</div>'; // End flex container
+
+        output.innerHTML = html;
 
     } catch (error) {
-        output.textContent = `Error: ${error.message}`;
+        output.innerHTML = `<div class="error">Error: ${error.message}</div>`;
     } finally {
         // UI State: Ready
         buttons.forEach(btn => btn.disabled = false);
     }
+}
+
+function renderConfusionMatrix(matrix, mapping) {
+    // Invert mapping to get class names from indices
+    const indexToClass = {};
+    for (const [key, value] of Object.entries(mapping)) {
+        indexToClass[value] = key;
+    }
+    
+    const classes = Object.keys(indexToClass).sort((a, b) => a - b).map(i => indexToClass[i]);
+    
+    let html = '<h3 class="panel-heading">Confusion Matrix</h3>';
+    html += '<div class="matrix-container">';
+    
+    // Vertical "Actual" label
+    html += '<div class="matrix-label-vertical">Actual Class</div>';
+    
+    html += '<div>';
+    // Horizontal "Predicted" label
+    html += '<div class="matrix-label-horizontal">Predicted Class</div>';
+    
+    html += '<table class="cm-table">';
+    
+    // Header row
+    html += '<tr><th></th>'; // Empty top-left corner
+    classes.forEach(cls => {
+        html += `<th>${cls}</th>`;
+    });
+    html += '</tr>';
+    
+    // Data rows
+    matrix.forEach((row, i) => {
+        html += '<tr>';
+        html += `<td class="cm-label">${classes[i]}</td>`; // Row label (Actual)
+        row.forEach((cell, j) => {
+            // Highlight diagonal
+            const className = i === j ? ' class="cm-diagonal"' : '';
+            html += `<td${className}>${cell}</td>`;
+        });
+        html += '</tr>';
+    });
+    
+    html += '</table>';
+    html += '</div></div>';
+    return html;
 }

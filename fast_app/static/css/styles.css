@@ -28,7 +28,7 @@ body {
 
 .container {
     width: 100%;
-    max-width: 800px;
+    max-width: 1200px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -127,4 +127,115 @@ pre {
     padding: 12px;
     border-radius: 8px;
     text-align: center;
+}
+
+/* Confusion Matrix Table */
+.cm-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    color: var(--text);
+}
+
+.cm-table th, .cm-table td {
+    border: 1px solid var(--panel-border);
+    padding: 8px;
+    text-align: center;
+}
+
+.cm-table th {
+    background: var(--panel);
+    font-weight: 600;
+}
+
+.cm-table td {
+    background: var(--bg);
+}
+
+.cm-label {
+    font-weight: bold;
+    color: var(--primary);
+}
+
+/* Dynamic Results Layout */
+.results-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.stats-column {
+    flex: 1;
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+}
+
+.matrix-column {
+    flex: 2;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-heading {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.stats-panel {
+    background: var(--panel);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    flex: 1;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    align-items: center;
+}
+
+.text-muted {
+    color: var(--muted);
+}
+
+.text-success {
+    color: var(--success);
+    font-weight: bold;
+}
+
+.matrix-container {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    background: var(--panel);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    flex: 1;
+}
+
+.matrix-label-vertical {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    margin-right: 10px;
+    margin-top: 24px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.matrix-label-horizontal {
+    text-align: center;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.cm-diagonal {
+    background: rgba(16, 185, 129, 0.1);
+    font-weight: bold;
 }
