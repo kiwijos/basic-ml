@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 from enum import Enum
 from ...classification.naive_bayes import NaiveBayes
+from ...classification.metrics import confusion_matrix
 from ...data.loader import load_iris, load_banknote
 from ..schemas.schemas import ClassificationResponse
 import numpy as np
@@ -36,12 +37,16 @@ def train_and_evaluate(dataset: DatasetName = Query(..., description="Dataset to
         # Accuracy is the proportion of correct predictions
         accuracy = np.mean(np.array(predictions) == np.array(y))
         
+        # Generate confusion matrix
+        cm = confusion_matrix(predictions, y)
+        
         return ClassificationResponse(
             dataset=dataset.value,
             accuracy=float(accuracy),
             mapping=mapping,
             num_samples=model.n_samples,
-            num_features=model.n_features
+            num_features=model.n_features,
+            confusion_matrix=cm
         )
     except Exception as e:
         print(f"Error training {dataset}: {e}")
