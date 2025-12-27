@@ -16,11 +16,43 @@
             <section class="card">
                 <h2>Train & Evaluate</h2>
                 <div class="controls">
-                    <button id="btn-iris" onclick="trainModel('iris')">Train Iris</button>
-                    <button id="btn-banknote" onclick="trainModel('banknote')">Train Banknote</button>
+                    <div class="control-group">
+                        <select id="dataset-select">
+                            <option value="" disabled selected>Select Dataset</option>
+                            <option value="iris">Iris Dataset</option>
+                            <option value="banknote">Banknote Authentication</option>
+                        </select>
+                        <select id="method-select">
+                            <option value="naive_bayes" selected>Naïve Bayes</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <select id="validation-select" onchange="toggleValidationParams()">
+                            <option value="split" selected>Train/Test Split</option>
+                            <option value="k_fold">K-Fold Cross Validation</option>
+                        </select>
+                        
+                        <!-- Dynamic Parameter Inputs -->
+                        <div id="param-split" style="flex: 1;">
+                            <select id="test-size">
+                                <option value="0.2" selected>Test Size: 20%</option>
+                                <option value="0.3">Test Size: 30%</option>
+                                <option value="0.4">Test Size: 40%</option>
+                            </select>
+                        </div>
+                        
+                        <div id="param-kfold" style="flex: 1; display: none;">
+                            <select id="k-folds">
+                                <option value="3">3 Folds</option>
+                                <option value="5" selected>5 Folds</option>
+                                <option value="10">10 Folds</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btn-train" onclick="trainModel()">Train Model</button>
                 </div>
                 <div id="results-area" class="results hidden">
-                    <pre id="output">Click a button to train the model...</pre>
+                    <pre id="output">Select a dataset and click Train...</pre>
                 </div>
             </section>
         </main>

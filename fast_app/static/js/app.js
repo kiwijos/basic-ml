@@ -1,18 +1,62 @@
-async function trainModel(dataset) {
+function toggleValidationParams() {
+    const valType = document.getElementById('validation-select').value;
+    document.getElementById('param-split').style.display = valType === 'split' ? 'block' : 'none';
+    document.getElementById('param-kfold').style.display = valType === 'k_fold' ? 'block' : 'none';
+}
+
+async function trainModel() {
+    const datasetSelect = document.getElementById('dataset-select');
+    const methodSelect = document.getElementById('method-select');
+    const validationSelect = document.getElementById('validation-select');
+    
     const output = document.getElementById('output');
     const resultsArea = document.getElementById('results-area');
-    const buttons = document.querySelectorAll('button');
+    const trainBtn = document.getElementById('btn-train');
+
+    const dataset = datasetSelect.value;
+    const method = methodSelect.value;
+    const validationType = validationSelect.value;
+
+    if (!dataset) {
+        alert('Please select a dataset first.');
+        return;
+    }
+
+    // Construct Request Body
+    const requestBody = {
+        dataset: dataset,
+        algorithm: {
+            type: method
+        },
+        validation: {
+            type: validationType
+        }
+    };
+
+    // Add specific validation params
+    if (validationType === 'split') {
+        requestBody.validation.test_size = parseFloat(document.getElementById('test-size').value);
+    } else if (validationType === 'k_fold') {
+        requestBody.validation.k = parseInt(document.getElementById('k-folds').value);
+    }
 
     // UI State: Loading
     resultsArea.classList.remove('hidden');
-    output.innerHTML = `<div class="loading">Training on ${dataset} dataset...</div>`;
-    buttons.forEach(btn => btn.disabled = true);
+    output.innerHTML = `<div class="loading">Training <strong>${method}</strong> on <strong>${dataset}</strong> using <strong>${validationType}</strong>...</div>`;
+    trainBtn.disabled = true;
 
     try {
-        const response = await fetch(`/api/classification/train?dataset=${dataset}`);
+        const response = await fetch('/api/classification/train', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+        });
         
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            const errData = await response.json();
+            throw new Error(errData.detail || `HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -29,6 +73,12 @@ async function trainModel(dataset) {
                         <strong class="text-muted">Dataset:</strong> 
                         <span>${data.dataset}</span>
                         
+                        <strong class="text-muted">Method:</strong> 
+                        <span>${method.replace('_', ' ')}</span>
+
+                        <strong class="text-muted">Validation:</strong> 
+                        <span>${validationType === 'split' ? 'Train/Test Split' : 'K-Fold Cross Validation'}</span>
+
                         <strong class="text-muted">Accuracy:</strong> 
                         <span class="text-success">${(data.accuracy * 100).toFixed(2)}%</span>
                         
@@ -57,7 +107,7 @@ async function trainModel(dataset) {
         output.innerHTML = `<div class="error">Error: ${error.message}</div>`;
     } finally {
         // UI State: Ready
-        buttons.forEach(btn => btn.disabled = false);
+        trainBtn.disabled = false;
     }
 }
 

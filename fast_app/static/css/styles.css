@@ -66,6 +66,7 @@ h1 {
     display: flex;
     gap: 12px;
     margin-bottom: 20px;
+    align-items: center;
 }
 
 button {
@@ -238,4 +239,32 @@ pre {
 .cm-diagonal {
     background: rgba(16, 185, 129, 0.1);
     font-weight: bold;
+}
+
+/* Form Controls */
+.control-group {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex: 1;
+}
+
+select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    flex: 1;
+    outline: none;
+}
+
+select:focus {
+    border-color: var(--primary);
+}
+
+.controls {
+    flex-wrap: wrap;
 }
