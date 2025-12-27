@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Dict, List
 
-class ClassificationResponse(BaseModel):
+class TrainingResponse(BaseModel):
     """Classification response schema."""
     dataset: str = Field(..., description="Name of the dataset used for classification")
     accuracy: float = Field(..., ge=0.0, le=1.0, description="Accuracy of the classification model")
@@ -34,6 +34,7 @@ class TrainTestSplit(BaseModel):
 class KFoldCrossValidation(BaseModel):
     type: Literal[ValidationType.K_FOLD]
     k: int = Field(5, ge=2, le=20, description="Number of folds")
+    random_state: int = Field(42, description="Random seed for reproducibility")
 
 # Union type for Validation
 ValidationStrategy = Union[TrainTestSplit, KFoldCrossValidation]

@@ -3,7 +3,7 @@ from ...classification.naive_bayes import NaiveBayes
 from ...classification.metrics import confusion_matrix
 from ...data.loader import load_iris, load_banknote
 from ..schemas.schemas import (
-    ClassificationResponse, 
+    TrainingResponse, 
     TrainingRequest, 
     DatasetName, 
     AlgorithmType, 
@@ -13,7 +13,7 @@ import numpy as np
 
 api_router = APIRouter(prefix="/classification", tags=["classification"])
 
-@api_router.post("/train", response_model=ClassificationResponse)
+@api_router.post("/train", response_model=TrainingResponse)
 def train_and_evaluate(request: TrainingRequest):
     '''
     Trains and evaluates a classifier based on the provided configuration.
@@ -48,7 +48,7 @@ def train_and_evaluate(request: TrainingRequest):
         # Confusion Matrix
         cm = confusion_matrix(predictions, y)
         
-        return ClassificationResponse(
+        return TrainingResponse(
             dataset=request.dataset.value,
             accuracy=float(accuracy),
             mapping=mapping,
