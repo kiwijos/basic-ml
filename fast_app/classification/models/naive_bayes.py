@@ -1,6 +1,8 @@
 import numpy as np
+from typing import Union, List
+from ..validation.protocols import Classifier
 
-class NaiveBayes:
+class NaiveBayes(Classifier):
     def __init__(self):
         self.classes = None # class labels
         self.mean = {} # class_idx -> mean vector of each feature
@@ -9,10 +11,10 @@ class NaiveBayes:
         self.n_samples = 0
         self.n_features = 0
 
-    def fit(self, X: list[list[float]], y: list[int]) -> None:
+    def fit(self, X: Union[List, np.ndarray], y: Union[List, np.ndarray]) -> None:
         """Trains the model on input examples X and labels y."""
-        X_np = np.array(X)
-        y_np = np.array(y)
+        X_np = np.asarray(X)
+        y_np = np.asarray(y)
         
         # Extract unique class labels
         self.classes = np.unique(y_np)
@@ -27,7 +29,7 @@ class NaiveBayes:
             self.var[c] = X_c.var(axis=0) # variance vector of each feature for class c
             self.priors[c] = X_c.shape[0] / self.n_samples # prior probability P(c)
 
-    def predict(self, X: list[list[float]]) -> list[int]:
+    def predict(self, X: Union[List, np.ndarray]) -> Union[List, np.ndarray]:
         """
         Classifies examples X and returns a list of predictions.
         
@@ -37,7 +39,7 @@ class NaiveBayes:
         Returns:
             List of predicted class labels.
         """
-        X_np = np.array(X)
+        X_np = np.asarray(X)
         y_pred = [self._predict_single(x) for x in X_np]
         return y_pred
 
