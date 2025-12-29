@@ -1,17 +1,36 @@
 from pydantic import BaseModel, Field
-from typing import Dict, List
-
-class TrainingResponse(BaseModel):
-    """Classification response schema."""
-    dataset: str = Field(..., description="Name of the dataset used for classification")
-    accuracy: float = Field(..., ge=0.0, le=1.0, description="Accuracy of the classification model")
-    mapping: Dict[str, int] = Field(..., description="Mapping of class labels to class indices")
-    num_samples: int = Field(..., ge=1, description="Number of samples evaluated")
-    num_features: int = Field(..., ge=1, description="Number of features in the dataset")
-    confusion_matrix: List[List[int]] = Field(..., description="Confusion matrix (Rows: Actual, Cols: Predicted)")
-
+from typing import Dict, List, Literal, Union
 from enum import Enum
-from typing import Literal, Union, Optional
+
+# --- Response Schemas ---
+
+class MetricsResponse(BaseModel):
+    accuracy: float
+
+class SplitResultData(BaseModel):
+    type: Literal["split"]
+    metrics: MetricsResponse
+    train_samples: int
+    test_samples: int
+
+class KFoldResultData(BaseModel):
+    type: Literal["k_fold"]
+    metrics: MetricsResponse
+    num_folds: int
+
+class ConfusionMatrixData(BaseModel):
+    matrix: List[List[int]]
+    labels: List[str]
+
+class ClassificationResponse(BaseModel):
+    """Classification response schema."""
+    dataset: str
+    algorithm: str
+    results: Union[SplitResultData, KFoldResultData] = Field(..., discriminator='type')
+    confusion_matrix: ConfusionMatrixData
+    num_features: int
+    mapping: Dict[str, int]
+
 
 # --- Enums ---
 class DatasetName(str, Enum):

@@ -1,9 +1,16 @@
 from fastapi import APIRouter, HTTPException
-from ...classification.naive_bayes import NaiveBayes
-from ...classification.metrics import confusion_matrix
+from ...classification.models.naive_bayes import NaiveBayes
+from ...classification.validation import (
+    TrainTestSplitStrategy, 
+    KFoldStrategy, 
+    ModelValidator, 
+    SingleSplitResult, 
+    KFoldResult,
+    MetricsCalculator
+)
 from ...data.loader import load_iris, load_banknote
 from ..schemas.schemas import (
-    TrainingResponse, 
+    ClassificationResponse, 
     TrainingRequest, 
     DatasetName, 
     AlgorithmType, 
@@ -13,7 +20,7 @@ import numpy as np
 
 api_router = APIRouter(prefix="/classification", tags=["classification"])
 
-@api_router.post("/train", response_model=TrainingResponse)
+@api_router.post("/train", response_model=ClassificationResponse)
 def train_and_evaluate(request: TrainingRequest):
     '''
     Trains and evaluates a classifier based on the provided configuration.
@@ -25,37 +32,83 @@ def train_and_evaluate(request: TrainingRequest):
             X, y, mapping = load_banknote()
         else:
             raise HTTPException(status_code=400, detail="Unsupported dataset")
+        
+        # Convert to numpy arrays for easier indexing
+        X = np.array(X)
+        y = np.array(y)
 
+        # Select Algorithm
         if request.algorithm.type == AlgorithmType.NAIVE_BAYES:
             model = NaiveBayes()
         else:
             raise HTTPException(status_code=400, detail="Unsupported algorithm")
 
-        # TODO: Implement actual splitting logic based on request.validation
-        # For now, we maintain the existing behavior (Train on all, Test on all)
-        
-        if request.validation.type == ValidationType.K_FOLD:
-            # Placeholder for k-fold logic
-            pass 
+        # Select Validation Strategy
+        if request.validation.type == ValidationType.TRAIN_TEST_SPLIT:
+            strategy = TrainTestSplitStrategy(
+                test_size=request.validation.test_size,
+                random_state=request.validation.random_state
+            )
+        elif request.validation.type == ValidationType.K_FOLD:
+            strategy = KFoldStrategy(
+                k=request.validation.k,
+                random_state=request.validation.random_state
+            )
+        else:
+            raise HTTPException(status_code=400, detail="Unsupported validation type")
+
+        # Execute Validation
+        validator = ModelValidator(model, strategy)
+        result = validator.validate(X, y)
             
-        # Train on all, Test on all
-        model.fit(X, y)
-        predictions = model.predict(X)
+        # Process Results
+        labels = [k for k, v in sorted(mapping.items(), key=lambda item: item[1])]
         
-        # Accuracy
-        accuracy = np.mean(np.array(predictions) == np.array(y))
+        if isinstance(result, SingleSplitResult):
+            return ClassificationResponse(
+                dataset=request.dataset.value,
+                algorithm=request.algorithm.type.value,
+                results={
+                    "type": "split",
+                    "metrics": {
+                        "accuracy": result.metrics.accuracy
+                    },
+                    "train_samples": result.train_size,
+                    "test_samples": result.test_size
+                },
+                confusion_matrix={
+                    "matrix": result.metrics.confusion_matrix.tolist(),
+                    "labels": labels
+                },
+                num_features=X.shape[1],
+                mapping=mapping
+            )
+            
+        elif isinstance(result, KFoldResult):
+            # Concatenate all predictions to get a global confusion matrix
+            all_preds = np.concatenate(result.all_predictions)
+            all_true = np.concatenate(result.all_y_true)
+            cm = MetricsCalculator.confusion_matrix(all_true, all_preds).tolist()
+            
+            return ClassificationResponse(
+                dataset=request.dataset.value,
+                algorithm=request.algorithm.type.value,
+                results={
+                    "type": "k_fold",
+                    "metrics": {
+                        "accuracy": result.mean_accuracy
+                    },
+                    "num_folds": len(result.fold_metrics)
+                },
+                confusion_matrix={
+                    "matrix": cm,
+                    "labels": labels
+                },
+                num_features=X.shape[1],
+                mapping=mapping
+            )
         
-        # Confusion Matrix
-        cm = confusion_matrix(predictions, y)
-        
-        return TrainingResponse(
-            dataset=request.dataset.value,
-            accuracy=float(accuracy),
-            mapping=mapping,
-            num_samples=model.n_samples,
-            num_features=model.n_features,
-            confusion_matrix=cm
-        )
+        raise HTTPException(status_code=500, detail="Unknown result type")
 
     except Exception as e:
         print(f"Error training {request.dataset}: {e}")

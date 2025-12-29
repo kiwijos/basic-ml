@@ -249,20 +249,23 @@ pre {
     flex: 1;
 }
 
-select {
+select, input {
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--panel-border);
     padding: 12px;
     border-radius: 8px;
     font-size: 16px;
-    cursor: pointer;
-    flex: 1;
     outline: none;
 }
 
-select:focus {
+select:focus, input:focus {
     border-color: var(--primary);
+}
+
+select {
+    cursor: pointer;
+    flex: 1;
 }
 
 .controls {

@@ -33,6 +33,11 @@ async function trainModel() {
         }
     };
 
+    // Add random state
+    const randomStateInput = document.getElementById('random-state');
+    const randomState = randomStateInput.value ? parseInt(randomStateInput.value) : 42;
+    requestBody.validation.random_state = randomState;
+
     // Add specific validation params
     if (validationType === 'split') {
         requestBody.validation.test_size = parseFloat(document.getElementById('test-size').value);
@@ -80,10 +85,10 @@ async function trainModel() {
                         <span>${validationType === 'split' ? 'Train/Test Split' : 'K-Fold Cross Validation'}</span>
 
                         <strong class="text-muted">Accuracy:</strong> 
-                        <span class="text-success">${(data.accuracy * 100).toFixed(2)}%</span>
+                        <span class="text-success">${(data.results.metrics.accuracy * 100).toFixed(2)}%</span>
                         
                         <strong class="text-muted">Samples:</strong> 
-                        <span>${data.num_samples}</span>
+                        <span>${data.results.type === 'split' ? data.results.test_samples : data.results.num_folds + ' folds'}</span>
                         
                         <strong class="text-muted">Features:</strong> 
                         <span>${data.num_features}</span>
@@ -95,7 +100,7 @@ async function trainModel() {
         // Right column: Confusion Matrix
         if (data.confusion_matrix) {
             html += '<div class="matrix-column">';
-            html += renderConfusionMatrix(data.confusion_matrix, data.mapping);
+            html += renderConfusionMatrix(data.confusion_matrix.matrix, data.confusion_matrix.labels);
             html += '</div>';
         }
         
@@ -111,14 +116,8 @@ async function trainModel() {
     }
 }
 
-function renderConfusionMatrix(matrix, mapping) {
-    // Invert mapping to get class names from indices
-    const indexToClass = {};
-    for (const [key, value] of Object.entries(mapping)) {
-        indexToClass[value] = key;
-    }
-    
-    const classes = Object.keys(indexToClass).sort((a, b) => a - b).map(i => indexToClass[i]);
+function renderConfusionMatrix(matrix, labels) {
+    const classes = labels;
     
     let html = '<h3 class="panel-heading">Confusion Matrix</h3>';
     html += '<div class="matrix-container">';
