@@ -8,6 +8,7 @@ from .strategies import (
     KFoldStrategy
 )
 from .validator import ModelValidator
+from .crossval import crossval_predict
 
 # Define public API
 __all__ = [
@@ -29,4 +30,7 @@ __all__ = [
     
     # Validator
     'ModelValidator',
+    
+    # Functions
+    'crossval_predict',
 ]
