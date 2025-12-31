@@ -84,14 +84,33 @@ async function trainModel() {
                         <strong class="text-muted">Validation:</strong> 
                         <span>${validationType === 'split' ? 'Train/Test Split' : 'K-Fold Cross Validation'}</span>
 
-                        <strong class="text-muted">Accuracy:</strong> 
-                        <span class="text-success">${(data.results.metrics.accuracy * 100).toFixed(2)}%</span>
-                        
                         <strong class="text-muted">Samples:</strong> 
                         <span>${data.results.type === 'split' ? data.results.test_samples : data.results.num_folds + ' folds'}</span>
                         
                         <strong class="text-muted">Features:</strong> 
                         <span>${data.num_features}</span>
+
+                        <strong class="text-muted">Accuracy:</strong> 
+                        <span class="text-success">${(data.results.metrics.accuracy * 100).toFixed(2)}%</span>
+                        
+                        ${data.results.type === 'k_fold' ? `
+                            <strong class="text-muted">Std Dev:</strong>
+                            <span>±${(data.results.std_accuracy * 100).toFixed(2)}%</span>
+
+                            <div class="folds-container">
+                                <details>
+                                    <summary class="folds-summary">Folds Results</summary>
+                                    <ul class="folds-list">
+                                        ${data.results.fold_metrics.map((m, i) => `
+                                            <li class="fold-item">
+                                                <span>Fold ${i+1}:</span>
+                                                <span class="fold-score">${(m.accuracy * 100).toFixed(2)}%</span>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </details>
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
             </div>

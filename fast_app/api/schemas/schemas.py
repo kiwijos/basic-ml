@@ -16,6 +16,8 @@ class SplitResultData(BaseModel):
 class KFoldResultData(BaseModel):
     type: Literal["k_fold"]
     metrics: MetricsResponse
+    std_accuracy: float
+    fold_metrics: List[MetricsResponse]
     num_folds: int
 
 class ConfusionMatrixData(BaseModel):

@@ -271,3 +271,36 @@ select {
 .controls {
     flex-wrap: wrap;
 }
+
+/* Fold Results */
+.folds-container {
+    grid-column: 1 / -1;
+}
+
+.folds-summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: bold;
+    user-select: none;
+}
+
+.folds-list {
+    margin-top: 4px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 4px 12px;
+}
+
+.fold-item {
+    color: var(--muted);
+    font-size: 0.9em;
+    display: flex;
+    justify-content: space-between;
+}
+
+.fold-score {
+    color: var(--text);
+    font-weight: bold;
+}

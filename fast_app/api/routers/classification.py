@@ -98,6 +98,8 @@ def train_and_evaluate(request: TrainingRequest):
                     "metrics": {
                         "accuracy": result.mean_accuracy
                     },
+                    "std_accuracy": result.std_accuracy,
+                    "fold_metrics": [{"accuracy": m.accuracy} for m in result.fold_metrics],
                     "num_folds": len(result.fold_metrics)
                 },
                 confusion_matrix={
