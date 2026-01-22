@@ -34,13 +34,15 @@ def encode_labels(y: np.ndarray) -> Tuple[np.ndarray, Dict[str, int]]:
     Returns:
         Tuple of (encoded_labels, label_mapping)
     """
-    unique_labels = np.unique(y)
+    # Convert to pandas Series for vectorized operations
+    y_series = pd.Series(y).astype(str)
     
-    # Simple string-based mapping
-    mapping = {str(label): i for i, label in enumerate(unique_labels)}
+    # Get unique labels (sorted) and create mapping
+    unique_labels = np.unique(y_series)
+    mapping = {label: i for i, label in enumerate(unique_labels)}
     
-    # Vectorized encoding using numpy
-    y_encoded = np.array([mapping[str(label)] for label in y])
+    # Vectorized encoding using pandas map
+    y_encoded = y_series.map(mapping).values
 
     return y_encoded, mapping
 
